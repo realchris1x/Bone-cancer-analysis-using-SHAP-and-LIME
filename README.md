@@ -1,114 +1,288 @@
-🦴 Bone Cancer SHAP & LIME Lab — Full Breakdown
+Bone Cancer Classification using Explainable AI (XAI)
 
-📦 Dataset Name
-Synthetic Bone Cancer Clinical Dataset
+📌 Project Overview
 
-Modelled on real TCIA (The Cancer Imaging Archive) + published osteosarcoma studies.
+This project focuses on predicting bone tumour malignancy using Machine Learning and explaining model decisions through Explainable Artificial Intelligence (XAI) techniques.
 
-Generated inside the notebook using numpy — no download needed.
+A Random Forest Classifier is trained on bone cancer clinical and imaging data to classify patients as Malignant or Benign. To improve transparency and trustworthiness, SHAP (SHapley Additive exPlanations) and LIME (Local Interpretable Model-Agnostic Explanations) are used to explain both global and individual predictions.
 
-👥 Dataset at a Glance
-
-600 patients
-12 input features + 1 target label
-55% malignant, 45% benign (mirrors real biopsy referral rates)
+The project demonstrates how explainable AI can help oncologists and clinicians understand why a machine learning model makes a particular prediction, making it suitable for healthcare, research, and educational applications.
 
 
-🔢 Features
-FeatureWhat it meansWhy it mattersagePatient's ageOsteosarcoma peaks at 10–25 yrssex0=female, 1=maleMales slightly higher risktumour_size_cmTumour diameter in cmLarger = more likely malignantalpAlkaline phosphatase (U/L)Elevated in active bone tumoursldhLactate dehydrogenase (U/L)High = aggressive tumour activitycortical_destructionBone cortex broken? (0/1)Strong malignancy signalperiosteal_reactionSunburst pattern on X-ray? (0/1)Classic osteosarcoma signsoft_tissue_extensionTumour left the bone? (0/1)Late-stage malignancy signpain_scoreSelf-reported pain 0–10Malignant = higher painlocation_codeWhich bone (femur=0, tibia=1…)Femur most common malignant sitewbcWhite blood cell countElevated = immune responsehaemoglobinHb level (g/dL)Low = tumour consuming resourcestarget0=Benign, 1=MalignantWhat we predict
-
-⚙️ Implementation Steps
-Step 1 — Train the model
-
-Algorithm: Random Forest (100 decision trees)
-Split: 80% train / 20% test
-Stratified so class balance is preserved in both sets
-
-Key formula — Random Forest prediction:
-Final prediction = majority vote across 100 trees
-Probability     = fraction of trees voting "Malignant"
-
-Step 2 — SHAP Explanations
-SHAP answers: "How much did each feature push this prediction?"
-Core formula:
-prediction = base_value + SHAP(age) + SHAP(alp) + SHAP(ldh) + ...
-
-base_value = average model output across all training patients
-Each SHAP value = that feature's individual contribution
-Positive SHAP → pushes toward Malignant
-Negative SHAP → pushes toward Benign
-
-Comes from Shapley values in game theory:
-φᵢ = average marginal contribution of feature i
-     across all possible feature orderings
-
-Step 3 — LIME Explanations
-LIME answers: "What simple rule explains this one prediction locally?"
-Process:
-1. Take patient X
-2. Generate 1000 random "neighbour" patients nearby
-3. Ask the Random Forest to predict all neighbours
-4. Fit a simple LINEAR model on those predictions
-5. Linear model's coefficients = LIME weights
-LIME formula:
-explanation = argmin [ L(f, g, πₓ) + Ω(g) ]
-
-L  = how well linear model g matches black-box f near x
-πₓ = proximity weighting (closer neighbours matter more)
-Ω  = complexity penalty (keeps it simple)
-
-📊 Graphical Representations
-1. EDA Histograms (Step 4)
-
-8 features plotted side by side
-Red = Malignant, Green = Benign
-Shows which features visually separate the two groups
-
-2. SHAP Summary / Beeswarm (Step 6)
-
-Every dot = one patient
-X-axis = SHAP value (impact magnitude)
-Color = feature value (red=high, blue=low)
-Features ranked top→bottom by importance
-
-3. SHAP Bar Plot (Step 7)
-
-Mean |SHAP| per feature
-Single global importance ranking
-Cleaner than beeswarm — good for reports
-
-4. SHAP Waterfall (Step 8)
-
-For ONE patient
-Shows each feature's + or − push
-Starts at base value, ends at final prediction
-
-5. SHAP Force Plot (Step 9)
-
-Same info as waterfall, horizontal arrow style
-Red arrows push right (toward Malignant)
-Blue arrows push left (toward Benign)
-
-6. SHAP Dependence Plot (Step 10)
-
-X = feature value (e.g. ALP level)
-Y = its SHAP value
-Color = auto-detected interacting feature
-Shows non-linear relationships
-
-7. LIME Bar Chart (Step 11)
-
-For ONE patient
-Shows rule conditions (e.g. alp > 250)
-Bar length = how strongly that rule matters
-
-8. SHAP vs LIME Side-by-Side (Step 12)
-
-Left panel: SHAP values
-Right panel: LIME weights
-Same patient, same colours
-Directly compare which method agrees / disagrees
+🎯 Objectives
 
 
-⚖️ SHAP vs LIME Comparison
-SHAPLIMEBasisGame theoryLocal linear fitScopeGlobal + LocalLocal onlySame result every run?✅ Yes❌ VariesSpeedFast (TreeSHAP)SlowerOutput styleRaw numbersIf-then rulesWorks on any model?TreeSHAP = tree only✅ YesBest forResearch, auditsExplaining to doctors
+Build a bone cancer classification model using Random Forest.
+Evaluate classification performance with standard metrics.
+Understand the most influential clinical features affecting malignancy prediction.
+Generate global explanations using SHAP.
+Generate local explanations using SHAP and LIME.
+Compare SHAP and LIME explanations for the same patient prediction.
+Demonstrate the importance of explainable AI in oncology applications.
+
+
+
+📊 Dataset
+
+Bone Cancer Clinical Dataset
+
+The dataset contains clinical, biochemical, and imaging features used to classify bone tumours as malignant or benign.
+
+
+Note: A reproducible synthetic dataset modelled on published osteosarcoma and bone tumour literature (TCIA studies) is generated directly in the notebook — no external download required.
+
+
+
+Features
+
+FeatureDescriptionagePatient age in yearssex0 = Female, 1 = Maletumour_size_cmTumour diameter in centimetresalpAlkaline phosphatase level (U/L)ldhLactate dehydrogenase level (U/L)cortical_destructionBone cortex destroyed — 1 = Yes, 0 = Noperiosteal_reactionPeriosteal reaction on X-ray — 1 = Yes, 0 = Nosoft_tissue_extensionTumour extends into soft tissue — 1 = Yes, 0 = Nopain_scoreSelf-reported pain score (0–10)location_codeBone site: 0=Femur, 1=Tibia, 2=Humerus, 3=Pelvis, 4=OtherwbcWhite blood cell count (×10³/µL)haemoglobinHaemoglobin level (g/dL)
+
+Target Classes
+
+
+0 — Benign Bone Tumour
+1 — Malignant Bone Tumour
+
+
+Dataset Statistics
+
+
+Total Patients: 600
+Malignant: ~55%
+Benign: ~45%
+
+
+
+🛠 Technologies Used
+
+Programming Language
+
+
+Python 3
+
+
+Libraries
+
+
+NumPy
+Pandas
+Matplotlib
+Scikit-learn
+SHAP
+LIME
+
+
+Development Environment
+
+
+Google Colab
+Jupyter Notebook
+
+
+
+🔄 Project Workflow
+
+1. Data Generation & Preprocessing
+
+
+Generate reproducible synthetic dataset (seed=42)
+Statistical distributions modelled on real osteosarcoma studies
+No missing values; binary features already encoded
+Split dataset into training and testing sets (80/20 stratified)
+
+
+2. Model Training
+
+A Random Forest Classifier is trained using the processed dataset.
+
+pythonRandomForestClassifier(
+    n_estimators=100,
+    random_state=42
+)
+
+3. Model Evaluation
+
+Performance metrics include:
+
+
+Accuracy
+Precision
+Recall
+F1-Score
+Classification Report (Benign vs Malignant)
+
+
+4. Explainable AI Analysis
+
+The trained model is explained using:
+
+SHAP
+
+
+Global Feature Importance
+SHAP Summary Plot (Beeswarm)
+SHAP Bar Plot
+SHAP Waterfall Plot
+SHAP Force Plot
+SHAP Dependence Plot
+
+
+LIME
+
+
+Local Prediction Explanation
+Feature Contribution Analysis
+Interactive Explanation Visualisation
+
+
+5. SHAP vs LIME Comparison
+
+A side-by-side comparison is performed to understand:
+
+
+Feature importance agreement
+Explanation consistency
+Interpretability differences
+
+
+
+📈 Visualisations Generated
+
+SHAP Visualisations
+
+
+SHAP Summary Plot (Beeswarm)
+SHAP Feature Importance Bar Plot
+SHAP Waterfall Plot
+SHAP Force Plot
+SHAP Dependence Plot
+
+
+LIME Visualisations
+
+
+LIME Feature Importance Chart
+Interactive Local Explanation
+
+
+Comparative Analysis
+
+
+SHAP vs LIME Side-by-Side Comparison Plot
+
+
+
+🔍 Explainable AI Techniques
+
+SHAP (SHapley Additive exPlanations)
+
+SHAP is based on game theory and assigns contribution values to each feature.
+
+Advantages
+
+
+Theoretically grounded
+Consistent explanations across runs
+Supports both global and local explanations
+Ideal for model auditing and clinical validation
+
+
+LIME (Local Interpretable Model-Agnostic Explanations)
+
+LIME builds a simple surrogate model around a specific prediction.
+
+Advantages
+
+
+Easy to understand
+Works with any machine learning model
+Provides intuitive rule-based explanations
+Suitable for explaining individual patient predictions to clinicians
+
+
+
+📊 Example Analysis
+
+For a given patient:
+
+SHAP Explanation
+
+Shows how each feature pushes the prediction toward or away from malignancy.
+
+Example:
+
+
+alp → Strong positive contribution (high ALP = higher malignancy risk)
+haemoglobin → Negative contribution (low Hb = malignancy risk)
+cortical_destruction → Positive contribution
+periosteal_reaction → Positive contribution
+
+
+LIME Explanation
+
+Shows local decision rules such as:
+
+
+tumour_size_cm > 8.5
+alp > 250
+cortical_destruction = Yes
+pain_score > 6
+
+
+These conditions help explain why the model predicted a particular class for that specific patient.
+
+
+📋 Results
+
+The Random Forest model successfully classified bone tumours with strong predictive performance.
+
+Key observations:
+
+
+Alkaline phosphatase (ALP) is one of the most influential features.
+Tumour size and cortical destruction significantly affect predictions.
+Periosteal reaction and soft tissue extension are strong malignancy signals.
+SHAP and LIME generally agree on major contributing features.
+SHAP provides more consistent explanations while LIME provides easier-to-understand local rules.
+
+
+
+📚 Educational Outcomes
+
+This project demonstrates:
+
+
+Machine Learning Classification
+Oncology / Healthcare Data Analysis
+Explainable Artificial Intelligence (XAI)
+Model Transparency in Clinical Settings
+SHAP Interpretability
+LIME Interpretability
+Responsible AI Practices in Healthcare
+
+
+
+🚀 Future Improvements
+
+
+Deploy as a Streamlit Web Application
+Add Deep Learning Models (CNN on MRI images)
+Compare multiple classifiers (SVM, XGBoost, Logistic Regression)
+Integrate with real TCIA patient records
+Generate PDF explanation reports for clinical use
+Add dashboard visualisations for oncologists
+
+
+
+👨‍💻 Author
+
+Chris Jason
+
+CSE (AI & ML) — Sri Krishna College of Technology, Coimbatore
+
+Machine Learning & Explainable AI Project
+
+
+⭐ If you found this project useful
+
+Please consider giving this repository a star on GitHub.
